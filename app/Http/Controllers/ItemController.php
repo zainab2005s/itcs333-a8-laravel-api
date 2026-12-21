@@ -7,30 +7,41 @@ use Illuminate\Http\Request;
 
 class ItemController extends Controller
 {
-    // TODO: implement the five REST actions per the README contract.
+    private array $rules = [
+        'name'  => 'required|string|max:255',
+        'price' => 'required|numeric|min:0',
+        'stock' => 'sometimes|integer|min:0',
+    ];
 
     public function index()
     {
-        return response()->json(['error' => 'not implemented'], 501);
+        return response()->json(['data' => Item::all()]);
     }
 
     public function store(Request $request)
     {
-        return response()->json(['error' => 'not implemented'], 501);
+        $item = Item::create($request->validate($this->rules));
+
+        return response()->json(['data' => $item], 201);
     }
 
     public function show(string $id)
     {
-        return response()->json(['error' => 'not implemented'], 501);
+        return response()->json(['data' => Item::findOrFail($id)]);
     }
 
     public function update(Request $request, string $id)
     {
-        return response()->json(['error' => 'not implemented'], 501);
+        $item = Item::findOrFail($id);
+        $item->update($request->validate($this->rules));
+
+        return response()->json(['data' => $item]);
     }
 
     public function destroy(string $id)
     {
-        return response()->json(['error' => 'not implemented'], 501);
+        Item::findOrFail($id)->delete();
+
+        return response()->json(['message' => 'Item deleted']);
     }
 }
